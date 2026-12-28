@@ -65,22 +65,46 @@ public class A_Huffman {
         //все комментарии от тестового решения были оставлены т.к. это задание A.
         //если они вам мешают их можно удалить
 
+        codes.clear();
         Map<Character, Integer> count = new HashMap<>();
         //1. переберем все символы по очереди и рассчитаем их частоту в Map count
         //для каждого символа добавим 1 если его в карте еще нет или инкремент если есть.
+        for (char c : s.toCharArray()) {
+            count.put(c, count.getOrDefault(c, 0) + 1);
+        }
 
         //2. перенесем все символы в приоритетную очередь в виде листьев
         PriorityQueue<Node> priorityQueue = new PriorityQueue<>();
+
+        for (Map.Entry<Character, Integer> entry : count.entrySet()) {
+            priorityQueue.add(new LeafNode(entry.getValue(), entry.getKey()));
+        }
 
         //3. вынимая по два узла из очереди (для сборки родителя)
         //и возвращая этого родителя обратно в очередь
         //построим дерево кодирования Хаффмана.
         //У родителя частоты детей складываются.
+        while (priorityQueue.size() > 1) {
+            Node left = priorityQueue.poll();
+            Node right = priorityQueue.poll();
+            priorityQueue.add(new InternalNode(left, right));
+        }
 
         //4. последний из родителей будет корнем этого дерева
         //это будет последний и единственный элемент оставшийся в очереди priorityQueue.
+        Node root = priorityQueue.remove();
+
+        if (root instanceof LeafNode) {
+            root.fillCodes("0");
+        } else {
+            root.fillCodes("");
+        }
+
         StringBuilder sb = new StringBuilder();
         //.....
+        for (char c : s.toCharArray()) {
+            sb.append(codes.get(c));
+        }
 
         return sb.toString();
         //01001100100111
@@ -93,10 +117,12 @@ public class A_Huffman {
         //(сделан abstract, чтобы нельзя было использовать его напрямую)
         //а только через его версии InternalNode и LeafNode
         private final int frequence; //частота символов
+        private final char minSymbol;
 
         //конструктор по умолчанию
-        private Node(int frequence) {
+        private Node(int frequence, char minSymbol) {
             this.frequence = frequence;
+            this.minSymbol = minSymbol;
         }
 
         //генерация кодов (вызывается на корневом узле
@@ -107,7 +133,11 @@ public class A_Huffman {
         //или для сортировок
         @Override
         public int compareTo(Node o) {
-            return Integer.compare(frequence, o.frequence);
+            int result = Integer.compare(frequence, o.frequence);
+            if (result == 0) {
+                return Character.compare(minSymbol, o.minSymbol);
+            }
+            return result;
         }
     }
 
@@ -121,7 +151,8 @@ public class A_Huffman {
         //для этого дерева не существует внутренних узлов без обоих детей
         //поэтому вот такого конструктора будет достаточно
         InternalNode(Node left, Node right) {
-            super(left.frequence + right.frequence);
+            super(left.frequence + right.frequence,
+                    (char) Math.min(left.minSymbol, right.minSymbol));
             this.left = left;
             this.right = right;
         }
@@ -142,7 +173,7 @@ public class A_Huffman {
         char symbol; //символы хранятся только в листах
 
         LeafNode(int frequence, char symbol) {
-            super(frequence);
+            super(frequence, symbol);
             this.symbol = symbol;
         }
 

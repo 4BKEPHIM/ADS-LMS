@@ -42,16 +42,52 @@ public class B_MergeSort {
         int[] a = new int[n];
         for (int i = 0; i < n; i++) {
             a[i] = scanner.nextInt();
-            System.out.println(a[i]);
         }
 
         // тут ваше решение (реализуйте сортировку слиянием)
         // https://ru.wikipedia.org/wiki/Сортировка_слиянием
 
+        int[] temp = new int[n];
+        mergeSort(a, temp, 0, n - 1);
 
         //!!!!!!!!!!!!!!!!!!!!!!!!!     КОНЕЦ ЗАДАЧИ     !!!!!!!!!!!!!!!!!!!!!!!!!
         return a;
     }
 
+    private void mergeSort(int[] a, int[] temp, int left, int right) {
+        if (left >= right) return;
 
+        int mid = left + (right - left) / 2;
+
+        mergeSort(a, temp, left, mid);
+        mergeSort(a, temp, mid + 1, right);
+
+        merge(a, temp, left, mid, right);
+    }
+
+    private void merge(int[] a, int[] temp, int left, int mid, int right) {
+        int i = left;
+        int j = mid + 1;
+        int k = left;
+
+        while (i <= mid && j <= right) {
+            if (a[i] <= a[j]) {
+                temp[k++] = a[i++];
+            } else {
+                temp[k++] = a[j++];
+            }
+        }
+
+        while (i <= mid) {
+            temp[k++] = a[i++];
+        }
+
+        while (j <= right) {
+            temp[k++] = a[j++];
+        }
+
+        for (int p = left; p <= right; p++) {
+            a[p] = temp[p];
+        }
+    }
 }

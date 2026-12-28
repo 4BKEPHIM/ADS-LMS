@@ -2,6 +2,7 @@ package by.it.group551051.mislivec.lesson05;
 
 import java.io.FileNotFoundException;
 import java.io.InputStream;
+import java.util.Comparator;
 import java.util.Scanner;
 
 /*
@@ -69,9 +70,80 @@ public class A_QSort {
         //тут реализуйте логику задачи с применением быстрой сортировки
         //в классе отрезка Segment реализуйте нужный для этой задачи компаратор
 
+        Segment[] ends = segments.clone();
+
+        quickSort(segments, 0, n - 1, Comparator.naturalOrder());
+        quickSort(ends, 0, n - 1, Comparator.comparingInt(s -> s.stop));
+
+        for (int i = 0; i < m; i++) {
+            int left = 0;
+            int right = n;
+
+            while (left < right) {
+                int mid = left + (right - left) / 2;
+
+                if (segments[mid].start <= points[i]) {
+                    left = mid + 1;
+                } else {
+                    right = mid;
+                }
+            }
+
+            int started = left;
+
+            left = 0;
+            right = n;
+
+            while (left < right) {
+                int mid = left + (right - left) / 2;
+
+                if (ends[mid].stop < points[i]) {
+                    left = mid + 1;
+                } else {
+                    right = mid;
+                }
+            }
+
+            result[i] = started - left;
+        }
 
         //!!!!!!!!!!!!!!!!!!!!!!!!!     КОНЕЦ ЗАДАЧИ     !!!!!!!!!!!!!!!!!!!!!!!!!
         return result;
+    }
+
+    private void quickSort(Segment[] a, int left, int right,
+                           Comparator<Segment> comparator) {
+        while (left < right) {
+            int i = left;
+            int j = right;
+            Segment pivot = a[left + (right - left) / 2];
+
+            while (i <= j) {
+                while (comparator.compare(a[i], pivot) < 0) {
+                    i++;
+                }
+
+                while (comparator.compare(a[j], pivot) > 0) {
+                    j--;
+                }
+
+                if (i <= j) {
+                    Segment temp = a[i];
+                    a[i] = a[j];
+                    a[j] = temp;
+                    i++;
+                    j--;
+                }
+            }
+
+            if (j - left < right - i) {
+                quickSort(a, left, j, comparator);
+                left = i;
+            } else {
+                quickSort(a, i, right, comparator);
+                right = j;
+            }
+        }
     }
 
     //отрезок
@@ -80,17 +152,16 @@ public class A_QSort {
         int stop;
 
         Segment(int start, int stop) {
-            this.start = start;
-            this.stop = stop;
             //тут вообще-то лучше доделать конструктор на случай если
             //концы отрезков придут в обратном порядке
+            this.start = Math.min(start, stop);
+            this.stop = Math.max(start, stop);
         }
 
         @Override
         public int compareTo(Segment o) {
             //подумайте, что должен возвращать компаратор отрезков
-
-            return 0;
+            return Integer.compare(this.start, o.start);
         }
     }
 

@@ -2,6 +2,8 @@ package by.it.group551051.mislivec.lesson03;
 
 import java.io.FileNotFoundException;
 import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Scanner;
 
 // Lesson 3. B_Huffman.
@@ -27,7 +29,6 @@ import java.util.Scanner;
 
 //        Sample Output 1:
 //        a
-
 
 //        Sample Input 2:
 //        4 14
@@ -58,10 +59,29 @@ public class B_Huffman {
         //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! НАЧАЛО ЗАДАЧИ !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!1
         //тут запишите ваше решение
 
+        Map<String, Character> codes = new HashMap<>();
+
+        for (int i = 0; i < count; i++) {
+            char symbol = scanner.next().charAt(0);
+            String code = scanner.next();
+            codes.put(code, symbol);
+        }
+
+        String encoded = scanner.next();
+        StringBuilder current = new StringBuilder();
+
+        for (int i = 0; i < length; i++) {
+            current.append(encoded.charAt(i));
+            Character symbol = codes.get(current.toString());
+
+            if (symbol != null) {
+                result.append(symbol);
+                current.setLength(0);
+            }
+        }
 
         //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! КОНЕЦ ЗАДАЧИ !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!1
         return result.toString(); //01001100100111
     }
-
 
 }

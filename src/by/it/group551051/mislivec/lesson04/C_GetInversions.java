@@ -31,7 +31,6 @@ Sample Output:
 Большой тестовый массив можно прочитать свой или сгенерировать его программно.
 */
 
-
 public class C_GetInversions {
 
     public static void main(String[] args) throws FileNotFoundException {
@@ -50,15 +49,60 @@ public class C_GetInversions {
         //размер массива
         int n = scanner.nextInt();
         //сам массив
-        int[] a = new int[n];
+        long[] a = new long[n];
         for (int i = 0; i < n; i++) {
-            a[i] = scanner.nextInt();
+            a[i] = scanner.nextLong();
         }
         int result = 0;
         //!!!!!!!!!!!!!!!!!!!!!!!!     тут ваше решение   !!!!!!!!!!!!!!!!!!!!!!!!
 
+        long[] temp = new long[n];
+        result = mergeSort(a, temp, 0, n - 1);
 
         //!!!!!!!!!!!!!!!!!!!!!!!!!     КОНЕЦ ЗАДАЧИ     !!!!!!!!!!!!!!!!!!!!!!!!!
         return result;
+    }
+
+    private int mergeSort(long[] a, long[] temp, int left, int right) {
+        if (left >= right) return 0;
+
+        int mid = left + (right - left) / 2;
+        int count = 0;
+
+        count += mergeSort(a, temp, left, mid);
+        count += mergeSort(a, temp, mid + 1, right);
+        count += merge(a, temp, left, mid, right);
+
+        return count;
+    }
+
+    private int merge(long[] a, long[] temp, int left, int mid, int right) {
+        int i = left;
+        int j = mid + 1;
+        int k = left;
+        int count = 0;
+
+        while (i <= mid && j <= right) {
+            if (a[i] <= a[j]) {
+                temp[k++] = a[i++];
+            } else {
+                temp[k++] = a[j++];
+                count += mid - i + 1;
+            }
+        }
+
+        while (i <= mid) {
+            temp[k++] = a[i++];
+        }
+
+        while (j <= right) {
+            temp[k++] = a[j++];
+        }
+
+        for (int p = left; p <= right; p++) {
+            a[p] = temp[p];
+        }
+
+        return count;
     }
 }

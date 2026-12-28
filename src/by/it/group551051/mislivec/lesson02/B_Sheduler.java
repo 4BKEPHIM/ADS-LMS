@@ -1,7 +1,10 @@
 package by.it.group551051.mislivec.lesson02;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
+
 /*
 Даны интервальные события events
 реализуйте метод calcStartTimes, так, чтобы число принятых к выполнению
@@ -33,6 +36,17 @@ public class B_Sheduler {
         result = new ArrayList<>();
         //ваше решение.
 
+        Arrays.sort(events, Comparator.comparingInt((Event e) -> e.stop)
+                .thenComparingInt(e -> e.start));
+
+        int lastStop = from;
+
+        for (Event event : events) {
+            if (event.start >= lastStop && event.stop <= to) {
+                result.add(event);
+                lastStop = event.stop;
+            }
+        }
 
         return result;          //вернем итог
     }

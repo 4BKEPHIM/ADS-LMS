@@ -24,9 +24,29 @@ public class FiboC {
     long fasterC(long n, int m) {
         //Интуитивно найти решение не всегда просто и
         //возможно потребуется дополнительный поиск информации
-        return -1L;
+        long prev = 0;
+        long curr = 1;
+        long period = 0;
+
+        do {
+            long next = (prev + curr) % m;
+            prev = curr;
+            curr = next;
+            period++;
+        } while (prev != 0 || curr != 1);
+
+        n = n % period;
+
+        prev = 0;
+        curr = 1;
+
+        for (long i = 0; i < n; i++) {
+            long next = (prev + curr) % m;
+            prev = curr;
+            curr = next;
+        }
+
+        return prev;
     }
 
-
 }
-

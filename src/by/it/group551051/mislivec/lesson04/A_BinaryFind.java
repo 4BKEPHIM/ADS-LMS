@@ -45,20 +45,34 @@ public class A_BinaryFind {
         //размер отсортированного массива
         int n = scanner.nextInt();
         //сам отсортированный массива
-        int[] a = new int[n];
+        long[] a = new long[n];
         for (int i = 1; i <= n; i++) {
-            a[i - 1] = scanner.nextInt();
+            a[i - 1] = scanner.nextLong();
         }
 
         //размер массива индексов
         int k = scanner.nextInt();
         int[] result = new int[k];
         for (int i = 0; i < k; i++) {
-            int value = scanner.nextInt();
+            long value = scanner.nextLong();
             //тут реализуйте бинарный поиск индекса
 
+            int left = 0;
+            int right = n - 1;
+            result[i] = -1;
 
-            result[i] = 0;
+            while (left <= right) {
+                int mid = left + (right - left) / 2;
+
+                if (a[mid] == value) {
+                    result[i] = mid + 1;
+                    break;
+                } else if (a[mid] < value) {
+                    left = mid + 1;
+                } else {
+                    right = mid - 1;
+                }
+            }
         }
         //!!!!!!!!!!!!!!!!!!!!!!!!!     КОНЕЦ ЗАДАЧИ     !!!!!!!!!!!!!!!!!!!!!!!!!
         return result;

@@ -33,7 +33,6 @@ import java.util.Scanner;
 //      200
 //      500
 
-
 public class C_HeapMax {
 
     public static void main(String[] args) throws FileNotFoundException {
@@ -50,15 +49,15 @@ public class C_HeapMax {
         Scanner scanner = new Scanner(stream);
         Integer count = scanner.nextInt();
         for (int i = 0; i < count; ) {
-            String s = scanner.nextLine();
+            String s = scanner.nextLine().trim();
             if (s.equalsIgnoreCase("extractMax")) {
                 Long res = heap.extractMax();
                 if (res != null && res > maxValue) maxValue = res;
-                System.out.println();
+                if (res != null) System.out.println(res);
                 i++;
             }
             if (s.contains(" ")) {
-                String[] p = s.split(" ");
+                String[] p = s.split("\\s+");
                 if (p[0].equalsIgnoreCase("insert"))
                     heap.insert(Long.parseLong(p[1]));
                 i++;
@@ -74,21 +73,65 @@ public class C_HeapMax {
         //Будет мало? Ну тогда можете его собрать как Generic и/или использовать в варианте B
         private List<Long> heap = new ArrayList<>();
 
-        int siftDown(int i) { //просеивание вверх
+        int siftDown(int i) { //просеивание вниз
+            while (2 * i + 1 < heap.size()) {
+                int left = 2 * i + 1;
+                int right = 2 * i + 2;
+                int largest = left;
+
+                if (right < heap.size() && heap.get(right) > heap.get(left)) {
+                    largest = right;
+                }
+
+                if (heap.get(i) >= heap.get(largest)) {
+                    break;
+                }
+
+                Long temp = heap.get(i);
+                heap.set(i, heap.get(largest));
+                heap.set(largest, temp);
+
+                i = largest;
+            }
 
             return i;
         }
 
-        int siftUp(int i) { //просеивание вниз
+        int siftUp(int i) { //просеивание вверх
+            while (i > 0) {
+                int parent = (i - 1) / 2;
+
+                if (heap.get(parent) >= heap.get(i)) {
+                    break;
+                }
+
+                Long temp = heap.get(i);
+                heap.set(i, heap.get(parent));
+                heap.set(parent, temp);
+
+                i = parent;
+            }
 
             return i;
         }
 
         void insert(Long value) { //вставка
+            heap.add(value);
+            siftUp(heap.size() - 1);
         }
 
         Long extractMax() { //извлечение и удаление максимума
             Long result = null;
+
+            if (!heap.isEmpty()) {
+                result = heap.get(0);
+                Long last = heap.remove(heap.size() - 1);
+
+                if (!heap.isEmpty()) {
+                    heap.set(0, last);
+                    siftDown(0);
+                }
+            }
 
             return result;
         }

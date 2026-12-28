@@ -1,4 +1,5 @@
 package by.it.group551051.mislivec.lesson02;
+
 /*
 Даны
 1) объем рюкзака 4
@@ -49,7 +50,28 @@ public class C_GreedyKnapsack {
         //кроме того, можете описать свой компаратор в классе Item
 
         //ваше решение.
+        for (int i = 1; i < n; i++) {
+            Item current = items[i];
+            int j = i - 1;
 
+            while (j >= 0 && items[j].compareTo(current) > 0) {
+                items[j + 1] = items[j];
+                j--;
+            }
+            items[j + 1] = current;
+        }
+
+        for (Item item : items) {
+            if (W == 0) break;
+
+            if (item.weight <= W) {
+                result += item.cost;
+                W -= item.weight;
+            } else {
+                result += (double) item.cost * W / item.weight;
+                break;
+            }
+        }
 
         System.out.printf("Удалось собрать рюкзак на сумму %f\n", result);
         return result;
@@ -67,17 +89,16 @@ public class C_GreedyKnapsack {
         @Override
         public String toString() {
             return "Item{" +
-                   "cost=" + cost +
-                   ", weight=" + weight +
-                   '}';
+                    "cost=" + cost +
+                    ", weight=" + weight +
+                    '}';
         }
 
         @Override
         public int compareTo(Item o) {
             //тут может быть ваш компаратор
-
-
-            return 0;
+            return Double.compare((double) o.cost / o.weight,
+                    (double) this.cost / this.weight);
         }
     }
 }
