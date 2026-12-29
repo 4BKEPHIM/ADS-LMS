@@ -2,6 +2,7 @@ package by.it.group551051.mislivec.lesson07;
 
 import java.io.FileNotFoundException;
 import java.io.InputStream;
+import java.util.Arrays;
 import java.util.Scanner;
 
 /*
@@ -38,16 +39,44 @@ import java.util.Scanner;
 
 public class A_EditDist {
 
-
     int getDistanceEdinting(String one, String two) {
         //!!!!!!!!!!!!!!!!!!!!!!!!!     НАЧАЛО ЗАДАЧИ     !!!!!!!!!!!!!!!!!!!!!!!!!
 
+        int n = one.length();
+        int m = two.length();
 
-        int result = 0;
+        int[][] dp = new int[n + 1][m + 1];
+
+        for (int[] row : dp) {
+            Arrays.fill(row, -1);
+        }
+
+        int result = distance(one, two, n, m, dp);
+
         //!!!!!!!!!!!!!!!!!!!!!!!!!     КОНЕЦ ЗАДАЧИ     !!!!!!!!!!!!!!!!!!!!!!!!!
         return result;
     }
 
+    private int distance(String one, String two, int i, int j, int[][] dp) {
+        if (i == 0) return j;
+        if (j == 0) return i;
+
+        if (dp[i][j] != -1) {
+            return dp[i][j];
+        }
+
+        if (one.charAt(i - 1) == two.charAt(j - 1)) {
+            dp[i][j] = distance(one, two, i - 1, j - 1, dp);
+        } else {
+            int delete = distance(one, two, i - 1, j, dp);
+            int insert = distance(one, two, i, j - 1, dp);
+            int replace = distance(one, two, i - 1, j - 1, dp);
+
+            dp[i][j] = 1 + Math.min(delete, Math.min(insert, replace));
+        }
+
+        return dp[i][j];
+    }
 
     public static void main(String[] args) throws FileNotFoundException {
         InputStream stream = A_EditDist.class.getResourceAsStream("dataABC.txt");

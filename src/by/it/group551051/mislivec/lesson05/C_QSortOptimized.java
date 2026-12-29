@@ -3,6 +3,7 @@ package by.it.group551051.mislivec.lesson05;
 import java.io.FileNotFoundException;
 import java.io.InputStream;
 import java.util.Scanner;
+import java.util.concurrent.ThreadLocalRandom;
 
 /*
 Видеорегистраторы и площадь 2.
@@ -27,7 +28,6 @@ import java.util.Scanner;
     1 0 0
 
 */
-
 
 public class C_QSortOptimized {
 
@@ -64,25 +64,104 @@ public class C_QSortOptimized {
         //тут реализуйте логику задачи с применением быстрой сортировки
         //в классе отрезка Segment реализуйте нужный для этой задачи компаратор
 
+        quickSort(segments, 0, n - 1, true);
+
+        for (int i = 0; i < m; i++) {
+            int left = 0;
+            int right = n;
+
+            while (left < right) {
+                int mid = left + (right - left) / 2;
+
+                if (segments[mid].start <= points[i]) {
+                    left = mid + 1;
+                } else {
+                    right = mid;
+                }
+            }
+
+            result[i] = left;
+        }
+
+        quickSort(segments, 0, n - 1, false);
+
+        for (int i = 0; i < m; i++) {
+            int left = 0;
+            int right = n;
+
+            while (left < right) {
+                int mid = left + (right - left) / 2;
+
+                if (segments[mid].stop < points[i]) {
+                    left = mid + 1;
+                } else {
+                    right = mid;
+                }
+            }
+
+            result[i] -= left;
+        }
 
         //!!!!!!!!!!!!!!!!!!!!!!!!!     КОНЕЦ ЗАДАЧИ     !!!!!!!!!!!!!!!!!!!!!!!!!
         return result;
     }
 
+    private void quickSort(Segment[] a, int left, int right, boolean byStart) {
+        while (left < right) {
+            int pivotIndex = ThreadLocalRandom.current().nextInt(left, right + 1);
+            Segment pivot = a[pivotIndex];
+
+            int lt = left;
+            int gt = right;
+            int i = left;
+
+            while (i <= gt) {
+                int cmp = byStart
+                        ? a[i].compareTo(pivot)
+                        : Integer.compare(a[i].stop, pivot.stop);
+
+                if (cmp < 0) {
+                    swap(a, lt, i);
+                    lt++;
+                    i++;
+                } else if (cmp > 0) {
+                    swap(a, i, gt);
+                    gt--;
+                } else {
+                    i++;
+                }
+            }
+
+            if (lt - left < right - gt) {
+                quickSort(a, left, lt - 1, byStart);
+                left = gt + 1;
+            } else {
+                quickSort(a, gt + 1, right, byStart);
+                right = lt - 1;
+            }
+        }
+    }
+
+    private void swap(Segment[] a, int i, int j) {
+        Segment temp = a[i];
+        a[i] = a[j];
+        a[j] = temp;
+    }
+
     //отрезок
-    private class Segment implements Comparable {
+    private class Segment implements Comparable<Segment> {
         int start;
         int stop;
 
         Segment(int start, int stop) {
-            this.start = start;
-            this.stop = stop;
+            this.start = Math.min(start, stop);
+            this.stop = Math.max(start, stop);
         }
 
         @Override
-        public int compareTo(Object o) {
+        public int compareTo(Segment o) {
             //подумайте, что должен возвращать компаратор отрезков
-            return 0;
+            return Integer.compare(this.start, o.start);
         }
     }
 

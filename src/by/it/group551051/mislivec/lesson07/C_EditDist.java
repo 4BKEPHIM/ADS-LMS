@@ -45,26 +45,71 @@ import java.util.Scanner;
     # M (match) — совпадение.
 */
 
-
 public class C_EditDist {
 
     String getDistanceEdinting(String one, String two) {
         //!!!!!!!!!!!!!!!!!!!!!!!!!     НАЧАЛО ЗАДАЧИ     !!!!!!!!!!!!!!!!!!!!!!!!!
 
+        int n = one.length();
+        int m = two.length();
 
-        String result = "";
+        int[][] dp = new int[n + 1][m + 1];
+
+        for (int i = 0; i <= n; i++) {
+            dp[i][m] = n - i;
+        }
+
+        for (int j = 0; j <= m; j++) {
+            dp[n][j] = m - j;
+        }
+
+        for (int i = n - 1; i >= 0; i--) {
+            for (int j = m - 1; j >= 0; j--) {
+                int cost = one.charAt(i) == two.charAt(j) ? 0 : 1;
+
+                int delete = dp[i + 1][j] + 1;
+                int insert = dp[i][j + 1] + 1;
+                int replace = dp[i + 1][j + 1] + cost;
+
+                dp[i][j] = Math.min(delete, Math.min(insert, replace));
+            }
+        }
+
+        StringBuilder sb = new StringBuilder();
+        int i = 0;
+        int j = 0;
+
+        while (i < n || j < m) {
+            if (i < n && j < m && one.charAt(i) == two.charAt(j)) {
+                sb.append("#,");
+                i++;
+                j++;
+            } else if (i < n && dp[i][j] == dp[i + 1][j] + 1) {
+                sb.append("-").append(one.charAt(i)).append(",");
+                i++;
+            } else if (j < m && dp[i][j] == dp[i][j + 1] + 1) {
+                sb.append("+").append(two.charAt(j)).append(",");
+                j++;
+            } else {
+                sb.append("~").append(two.charAt(j)).append(",");
+                i++;
+                j++;
+            }
+        }
+
+        String result = sb.toString();
+
         //!!!!!!!!!!!!!!!!!!!!!!!!!     КОНЕЦ ЗАДАЧИ     !!!!!!!!!!!!!!!!!!!!!!!!!
         return result;
     }
-
 
     public static void main(String[] args) throws FileNotFoundException {
         InputStream stream = C_EditDist.class.getResourceAsStream("dataABC.txt");
         C_EditDist instance = new C_EditDist();
         Scanner scanner = new Scanner(stream);
-        System.out.println(instance.getDistanceEdinting(scanner.nextLine(),scanner.nextLine()));
-        System.out.println(instance.getDistanceEdinting(scanner.nextLine(),scanner.nextLine()));
-        System.out.println(instance.getDistanceEdinting(scanner.nextLine(),scanner.nextLine()));
+        System.out.println(instance.getDistanceEdinting(scanner.nextLine(), scanner.nextLine()));
+        System.out.println(instance.getDistanceEdinting(scanner.nextLine(), scanner.nextLine()));
+        System.out.println(instance.getDistanceEdinting(scanner.nextLine(), scanner.nextLine()));
     }
 
 }

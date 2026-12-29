@@ -34,14 +34,22 @@ import java.util.Scanner;
     1 3 4 5
 */
 
-
 public class C_LongNotUpSubSeq {
 
+    private int[] indices;
+
     public static void main(String[] args) throws FileNotFoundException {
-        InputStream stream = B_LongDivComSubSeq.class.getResourceAsStream("dataC.txt");
+        InputStream stream = C_LongNotUpSubSeq.class.getResourceAsStream("dataC.txt");
         C_LongNotUpSubSeq instance = new C_LongNotUpSubSeq();
         int result = instance.getNotUpSeqSize(stream);
-        System.out.print(result);
+        System.out.println(result);
+
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < result; i++) {
+            if (i > 0) sb.append(" ");
+            sb.append(instance.indices[i]);
+        }
+        System.out.println(sb);
     }
 
     int getNotUpSeqSize(InputStream stream) throws FileNotFoundException {
@@ -58,6 +66,38 @@ public class C_LongNotUpSubSeq {
         //тут реализуйте логику задачи методами динамического программирования (!!!)
         int result = 0;
 
+        int[] dp = new int[n];
+        int[] prev = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            int left = 0;
+            int right = result;
+
+            while (left < right) {
+                int mid = left + (right - left) / 2;
+
+                if (m[dp[mid]] >= m[i]) {
+                    left = mid + 1;
+                } else {
+                    right = mid;
+                }
+            }
+
+            prev[i] = left > 0 ? dp[left - 1] : -1;
+            dp[left] = i;
+
+            if (left == result) {
+                result++;
+            }
+        }
+
+        indices = new int[result];
+        int pos = dp[result - 1];
+
+        for (int i = result - 1; i >= 0; i--) {
+            indices[i] = pos + 1;
+            pos = prev[pos];
+        }
 
         //!!!!!!!!!!!!!!!!!!!!!!!!!     КОНЕЦ ЗАДАЧИ     !!!!!!!!!!!!!!!!!!!!!!!!!
         return result;
